@@ -1,24 +1,21 @@
 package main
 
 import (
-	"net/http"
+	"context"
+	"log/slog"
+	"os"
+	"time"
 )
 
-type Login struct {
-	HashedPassword string
-	SessionToken   string
-	CSRFToken      string
-}
-
-// key is the username
-var users = map[string]Login{}
-
 func main() {
-	http.HandleFunc("/register", recoverMiddleware(loggingMiddleware(register)))
-	http.HandleFunc("/login", recoverMiddleware(loggingMiddleware(login)))
-	http.HandleFunc("/logout", apllyMiddleWares(logout))
-	http.HandleFunc("/protected", apllyMiddleWares(protected))
-	http.HandleFunc("/panic", recoverMiddleware(loggingMiddleware(panic)))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 
-	http.ListenAndServe(":8080", nil)
+	server := createServer()
+
+	err := runServer(ctx, server, 3*time.Second)
+	if err != nil {
+		slog.Error("Server error", "Error", err)
+		os.Exit(1)
+	}
 }

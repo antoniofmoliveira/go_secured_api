@@ -24,7 +24,7 @@ func authMiddleware(next http.HandlerFunc) http.HandlerFunc {
 
 func loggingMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		slog.Info(fmt.Sprintf("User %s Hit Endpoint %s", r.FormValue("username"), r.URL.Path, ))
+		slog.Info(fmt.Sprintf("User %s Hit Endpoint %s", r.FormValue("username"), r.URL.Path))
 		next(w, r)
 	}
 }

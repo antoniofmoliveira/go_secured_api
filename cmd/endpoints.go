@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 )
+
 const INVALID_METHOD = "Invalid Method"
 const INVALID_USERNAME_OR_PASSWORD = "Invalid username or password"
 
@@ -53,7 +54,7 @@ func login(w http.ResponseWriter, r *http.Request) {
 	user, ok := users[username]
 	if !ok || !checkPasswordHash(password, user.HashedPassword) {
 		er := http.StatusUnauthorized
-		http.Error(w, INVALID_USERNAME_OR_PASSWORD , er)
+		http.Error(w, INVALID_USERNAME_OR_PASSWORD, er)
 		slog.Info(fmt.Sprintf("User %s: %s", username, INVALID_USERNAME_OR_PASSWORD))
 		return
 	}
@@ -85,12 +86,6 @@ func login(w http.ResponseWriter, r *http.Request) {
 }
 
 func logout(w http.ResponseWriter, r *http.Request) {
-	// if err := Authorize(r); err != nil {
-	// 	er := http.StatusUnauthorized
-	// 	http.Error(w, "Unauthorized", er)
-	// 	return
-	// }
-
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_token",
 		Value:    "",
@@ -121,12 +116,6 @@ func protected(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// if err := Authorize(r); err != nil {
-	// 	er := http.StatusUnauthorized
-	// 	http.Error(w, "Unauthorized", er)
-	// 	return
-	// }
-
 	uername := r.FormValue("username")
 	fmt.Fprintf(w, "CSRF validation successful! Welcome %s", uername)
 }
@@ -134,4 +123,10 @@ func protected(w http.ResponseWriter, r *http.Request) {
 func panic(w http.ResponseWriter, r *http.Request) {
 	var tmp *int
 	*tmp += 1
+}
+
+func slow(w http.ResponseWriter, r *http.Request) {
+	slog.Info("Slow request started")
+	time.Sleep(8 * time.Second)
+	slog.Info("Slow request completed")
 }

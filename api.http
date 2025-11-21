@@ -35,3 +35,5 @@ username=admin
 GET http://localhost:8080/panic
 
 ###
+
+GET http://localhost:8080/slow
