@@ -2,14 +2,17 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 )
+const INVALID_METHOD = "Invalid Method"
+const INVALID_USERNAME_OR_PASSWORD = "Invalid username or password"
 
 func register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		er := http.StatusMethodNotAllowed
-		http.Error(w, "Invalid Method", er)
+		http.Error(w, INVALID_METHOD, er)
 		return
 	}
 
@@ -18,7 +21,7 @@ func register(w http.ResponseWriter, r *http.Request) {
 
 	if len(username) < 3 || len(password) < 3 {
 		er := http.StatusNotAcceptable
-		http.Error(w, "Invalid username or password", er)
+		http.Error(w, INVALID_USERNAME_OR_PASSWORD, er)
 		return
 	}
 
@@ -40,7 +43,7 @@ func register(w http.ResponseWriter, r *http.Request) {
 func login(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		er := http.StatusMethodNotAllowed
-		http.Error(w, "Invalid Method", er)
+		http.Error(w, INVALID_METHOD, er)
 		return
 	}
 
@@ -50,7 +53,8 @@ func login(w http.ResponseWriter, r *http.Request) {
 	user, ok := users[username]
 	if !ok || !checkPasswordHash(password, user.HashedPassword) {
 		er := http.StatusUnauthorized
-		http.Error(w, "Invalid username or password", er)
+		http.Error(w, INVALID_USERNAME_OR_PASSWORD , er)
+		slog.Info(fmt.Sprintf("User %s: %s", username, INVALID_USERNAME_OR_PASSWORD))
 		return
 	}
 
@@ -113,7 +117,7 @@ func logout(w http.ResponseWriter, r *http.Request) {
 func protected(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		er := http.StatusMethodNotAllowed
-		http.Error(w, "Invalid request method", er)
+		http.Error(w, INVALID_METHOD, er)
 		return
 	}
 
